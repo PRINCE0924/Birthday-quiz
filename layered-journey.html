@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Georgia', serif;
+    background: radial-gradient(circle at center, #0f0f18, #05050a);
+    color: #f0f0ff;
+    text-align: center;
+    overflow: hidden;
+}
+
+/* Slides */
+.slide {
+    position: absolute;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+
+.slide.active {
+    opacity: 1;
+}
+
+/* Bold Image Style */
+img {
+    width: 90%;
+    max-height: 75vh;
+    object-fit: contain;
+    border-radius: 18px;
+    margin-bottom: 25px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.9);
+    filter: brightness(1.05) contrast(1.15) saturate(1.1);
+    animation: slowZoom 12s ease-in-out infinite alternate;
+}
+
+@keyframes slowZoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); }
+}
+
+.note {
+    max-width: 650px;
+    margin-bottom: 20px;
+    line-height: 1.7;
+    letter-spacing: 0.6px;
+}
+
+button {
+    padding: 12px 24px;
+    margin: 6px;
+    border: 1px solid #bbb;
+    background: transparent;
+    color: #f0f0ff;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #f0f0ff;
+    color: #111;
+}
+
+.feedback {
+    margin-top: 10px;
+    font-style: italic;
+    color: #d8a4ff;
+}
+
+/* Sigil */
+.rune {
+    position: absolute;
+    bottom: 25px;
+    right: 30px;
+    opacity: 0.3;
+    cursor: pointer;
+    transition: 0.4s;
+}
+
+.rune:hover {
+    opacity: 1;
+}
+
+/* Tap to start overlay */
+#musicOverlay {
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:#111;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+#musicOverlay button {
+    font-size:24px;
+    padding:20px 40px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Music Overlay for Mobile -->
+<div id="musicOverlay">
+  <button>Tap to Begin</button>
+</div>
+
+<audio id="bgMusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Slide 1 -->
+<div class="slide active">
+    <h1>Some connections are intentional.</h1>
+    <div class="note">Answer carefully.</div>
+    <button onclick="nextSlide()">Begin</button>
+</div>
+
+<!-- Slide 2 -->
+<div class="slide">
+    <div class="note">What is today really about?</div>
+    <button onclick="checkAnswer(1,true)">Your birthday</button>
+    <button onclick="checkAnswer(1,false)">Time moving</button>
+    <div id="feedback1" class="feedback"></div>
+</div>
+
+<!-- Slide 3 -->
+<div class="slide">
+    <h1>Happy Birthday.</h1>
+    <img src="photo1.jpg">
+    <div class="note">
+        You exist with quiet gravity.  
+        That matters.
+    </div>
+    <button onclick="nextSlide()">Continue</button>
+</div>
+
+<!-- Slide 4 -->
+<div class="slide">
+    <img src="photo2.jpg">
+    <div class="note">What do I admire most?</div>
+    <button onclick="checkAnswer(2,true)">Your depth</button>
+    <button onclick="checkAnswer(2,false)">Your chaos</button>
+    <div id="feedback2" class="feedback"></div>
+</div>
+
+<!-- Slide 5 -->
+<div class="slide">
+    <img src="photo3.jpg">
+    <div class="note">How long has this connection existed?</div>
+    <button onclick="checkAnswer(3,true)">One year</button>
+    <button onclick="checkAnswer(3,false)">Since ancient history</button>
+    <div id="feedback3" class="feedback"></div>
+</div>
+
+<!-- Final Slide -->
+<div class="slide">
+    <h1>Happy 1 Year Frienaversary.</h1>
+    <div class="note">
+        A year of quiet understanding.  
+        A year of presence.  
+        A year that chose itself.
+    </div>
+
+    <div id="coded" class="feedback" style="display:none; margin-top:20px;">
+        ∴ You pay attention. <br>
+        And that’s one of the reasons this year meant something.
+    </div>
+
+    <!-- Custom Sigil -->
+    <div class="rune" onclick="revealSecret()">
+        <svg width="40" height="40" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" stroke="#f0f0ff" stroke-width="2" fill="none"/>
+            <line x1="50" y1="25" x2="50" y2="75" stroke="#f0f0ff" stroke-width="2"/>
+            <path d="M30 50 Q50 30 70 50" stroke="#f0f0ff" stroke-width="2" fill="none"/>
+            <path d="M30 50 Q50 70 70 50" stroke="#f0f0ff" stroke-width="2" fill="none"/>
+        </svg>
+    </div>
+
+    <div id="hiddenMessage" class="feedback" style="display:none;">
+        Some bonds are quiet on purpose.
+    </div>
+</div>
+
+<script>
+let currentSlide = 0;
+let firstTryCorrect = {1:true,2:true,3:true};
+const slides = document.querySelectorAll(".slide");
+
+function nextSlide(){
+    slides[currentSlide].classList.remove("active");
+    currentSlide++;
+    slides[currentSlide].classList.add("active");
+}
+
+function checkAnswer(q, correct){
+    const feedback = document.getElementById("feedback"+q);
+    if(correct){
+        feedback.textContent = "Correct.";
+        setTimeout(()=>{
+            nextSlide();
+            if(currentSlide === 5){
+                checkPerfectRun();
+            }
+        },1000);
+    } else {
+        feedback.textContent = "Look deeper.";
+        firstTryCorrect[q] = false;
+    }
+}
+
+function checkPerfectRun(){
+    if(firstTryCorrect[1] && firstTryCorrect[2] && firstTryCorrect[3]){
+        document.getElementById("coded").style.display = "block";
+    }
+}
+
+function revealSecret(){
+    document.getElementById("hiddenMessage").style.display = "block";
+}
+
+// Tap-to-start music overlay
+document.querySelector('#musicOverlay button').addEventListener('click', () => {
+    document.getElementById('bgMusic').play();
+    document.getElementById('musicOverlay').style.display = 'none';
+});
+</script>
+
+</body>
+</html>
